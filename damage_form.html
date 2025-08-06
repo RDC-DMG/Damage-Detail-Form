@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Damage Report Form</title>
+</head>
+<body>
+  <h2>Damage Report Form</h2>
+  <form id="damageForm">
+    <label for="transportName">Transport Name:</label><br>
+    <input type="text" id="transportName" name="transportName" required><br><br>
+
+    <label for="truckNumber">Truck Number:</label><br>
+    <input type="text" id="truckNumber" name="truckNumber" required><br><br>
+
+    <label for="frameNumber">Frame Number:</label><br>
+    <input type="text" id="frameNumber" name="frameNumber" required><br><br>
+
+    <label for="damagePhoto">Damage Photo:</label><br>
+    <input type="file" id="damagePhoto" name="damagePhoto" accept="image/*" required><br><br>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    document.getElementById('damageForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const form = document.getElementById('damageForm');
+      const formData = new FormData(form);
+      const file = formData.get('damagePhoto');
+      const reader = new FileReader();
+
+      reader.onload = function () {
+        const base64Image = reader.result.split(',')[1]; // Remove the base64 header
+
+        const data = {
+          transportName: formData.get('transportName'),
+          truckNumber: formData.get('truckNumber'),
+          frameNumber: formData.get('frameNumber'),
+          damagePhoto: base64Image
+        };
+
+        fetch('https://script.google.com/macros/s/AKfycbz1nZAMMdvM8c4WC9c_muBmOTeR4UH2GPGSfddd_IbqWBLyxocer8C7Rm4aHz18mlCF/exec', {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(async res => {
+          const text = await res.text();
+          console.log("Response:", text);
+
+          if (res.ok) {
+            alert("Submitted successfully!");
+            form.reset();
+          } else {
+            alert("Submission failed: " + text);
+          }
+        })
+        .catch(err => {
+          console.error("Fetch Error:", err);
+          alert("Submission failed! Check console for details.");
+        });
+      };
+
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
